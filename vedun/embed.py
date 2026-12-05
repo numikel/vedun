@@ -17,6 +17,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import __version__
 from .config import (
     CHARS_PER_TOKEN,
     IMAGE_TOKENS_ESTIMATE,
@@ -160,7 +161,7 @@ class Embedder:
         headers = {
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
-            "User-Agent": "vedun/0.1",
+            "User-Agent": f"vedun/{__version__}",
         }
         delay = 2.0
         last = ""

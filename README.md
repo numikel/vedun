@@ -21,7 +21,7 @@ edition, and a quote can be checked against the PDF before it goes into a mail o
 
 ![Search by meaning: the hit shows the document, clause, verbatim text and a ready-to-paste citation](docs/images/search.png)
 
-> Status: early release (v0.1). The interface may still change. Feedback and issues are welcome.
+> Status: early release (v0.2). The interface may still change. Feedback and issues are welcome.
 
 <table>
   <tr>
