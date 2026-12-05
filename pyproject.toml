@@ -7,26 +7,26 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
-    "sqlite-vec",
-    "pyyaml",
-    "pypdfium2",
+    "sqlite-vec>=0.1.9",
+    "pyyaml>=6.0.4",
+    "pypdfium2>=5.15.2",
 ]
 
 [project.optional-dependencies]
 # PDF -> Markdown conversion (Docling pulls torch: ~3 GB); not needed to search an existing knowledge base
-convert = ["docling"]
+convert = ["docling>=2.156.0"]
 # REST API, dashboard and MCP server
 server = [
-    "fastapi>=0.162.4",
-    "uvicorn[standard]>=0.54.0",
+    "fastapi>=0.165.1",
+    "uvicorn[standard]>=0.55.0",
     "jinja2>=3.1.6",
-    "python-multipart>=0.0.33",
-    "httpx>=0.28.1",
-    "mcp>=2.3,<3",
-    "pillow>=11",  # downscales large figure PNGs for MCP clients
+    "python-multipart>=0.0.34",
+    "httpx>=0.29.0",
+    "mcp>=2.3.0,<3",
+    "pillow>=13.0.0",  # downscales large figure PNGs for MCP clients
 ]
 # Jev reranker (TypeSafe); without it search keeps the fused order
-jev = ["jev-reranker>=0.1.2"]
+jev = ["jev-reranker>=0.1.3"]
 all = ["vedun[convert,server,jev]"]
 
 [project.scripts]
@@ -34,7 +34,7 @@ vedun = "vedun.cli:main"
 
 [dependency-groups]
 # lint + tests: needs only the server extras at run time (Docling and Jev are imported lazily)
-test = ["pytest", "ruff"]
+test = ["pytest>=9.2.0", "ruff>=0.17.6"]
 dev = [{ include-group = "test" }, "vedun[all]"]
 
 [build-system]
