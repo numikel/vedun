@@ -11,7 +11,7 @@
 
 <section class="card" aria-labelledby="h-run">
   <div class="card-head"><h2 id="h-run">{{ _("Run a check") }}</h2></div>
-  <form class="inline-form" hx-post="/citations/run" hx-target="#citations-job" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]">
+  <form class="inline-form" hx-post="/citations/run" hx-target="#citations-job" hx-swap="innerHTML" hx-disable="find button[type=submit]">
     <div class="field grow">
       <label for="repo">{{ _("Repository folder (optional)") }}</label>
       <input id="repo" class="input mono" name="repo" placeholder="{{ _('the default folder configured on the server') }}" autocomplete="off">

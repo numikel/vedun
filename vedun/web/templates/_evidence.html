@@ -98,7 +98,7 @@
 
   <details class="ev-verify">
     <summary>{{ icon('shield-check') }}<span>{{ _("Check a quote") }}</span></summary>
-    <form class="verify-form" hx-post="/verify" hx-target="next .verify-result" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" hx-indicator="find .verify-spin">
+    <form class="verify-form" hx-post="/verify" hx-target="next .verify-result" hx-swap="innerHTML" hx-disable="find button[type=submit]" hx-indicator="find .verify-spin">
       <input type="hidden" name="ds" value="{{ ev.doc_id }}">
       <input type="hidden" name="ref" value="{{ ev.unit_id }}">
       <label class="sr-only" for="{{ uid }}-q">{{ _("Quote to check") }}</label>

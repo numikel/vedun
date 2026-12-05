@@ -127,6 +127,38 @@ def test_htmx_partials_swap_only_the_target(client):
     assert "<html" not in res and "45 kg" in res
 
 
+def test_htmx4_tag_prefixed_target_header_swaps_only_the_target(client):
+    """HTMX 4 sends HX-Target as 'tagName#id' (e.g. 'div#results')."""
+    part = client.get("/documents", headers={**HX, "HX-Target": "div#documents-table"}).text
+    assert "<html" not in part and "9-9" in part
+    res = client.get("/search?mode=fulltext&q=kg", headers={**HX, "HX-Target": "div#results"}).text
+    assert "<html" not in res and "45 kg" in res
+    panel = client.get("/search?mode=lookup", headers={**HX, "HX-Target": "section#search-panel"}).text
+    assert "<html" not in panel and 'id="search-panel"' in panel
+    cit = client.get("/citations", headers={**HX, "HX-Target": "div#citations-results"}).text
+    assert "<html" not in cit and 'id="citations-results"' in cit
+
+
+def test_htmx4_templates_and_js_have_no_v2_remnants():
+    from vedun.web import STATIC_DIR
+
+    templates_dir = STATIC_DIR.parent / "templates"
+    htmx_js = (STATIC_DIR / "vendor/htmx.min.js").read_text(encoding="utf-8")
+    assert '"4.' in htmx_js or "'4." in htmx_js
+
+    legacy_template_tokens = ("hx-disabled-elt", "includeIndicatorStyles", "defaultSwapStyle")
+    for tpl in templates_dir.rglob("*.html"):
+        text = tpl.read_text(encoding="utf-8")
+        for token in legacy_template_tokens:
+            assert token not in text, f"legacy HTMX 2 token {token!r} in {tpl.name}"
+
+    app_js = (STATIC_DIR / "js/app.js").read_text(encoding="utf-8")
+    for token in ("htmx:load", "htmx:afterSwap", "htmx:responseError", "htmx:sendError"):
+        assert token not in app_js, f"legacy HTMX 2 event {token!r} in app.js"
+    for expected in ("htmx:after:process", "htmx:after:swap", "htmx:response:error", "htmx:error"):
+        assert expected in app_js, f"missing HTMX 4 event {expected!r} in app.js"
+
+
 def test_overview_and_sheet_page_content(client):
     assert "Test Sheet" in client.get("/documents").text
     detail = client.get("/documents/9-9?unit=2.3.2.4").text

@@ -40,7 +40,7 @@
   <div class="job-foot">
     {% if job.can_cancel or job.cancel_requested %}
     <button type="button" class="btn btn-sm" hx-post="/sync/jobs/{{ job.id|urlencode }}/cancel?page={{ page|default('sync') }}"
-            hx-target="#job-{{ job.id }}" hx-swap="outerHTML" hx-disabled-elt="this"
+            hx-target="#job-{{ job.id }}" hx-swap="outerHTML" hx-disable="this"
             hx-confirm="{{ _('Cancel this job? Documents already processed are kept, the rest are skipped.') }}"
             {{ 'disabled' if job.cancel_requested }}>
       {{ icon('ban') }}<span>{{ _('Cancelling…') if job.cancel_requested else _('Cancel') }}</span>
