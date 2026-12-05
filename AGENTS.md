@@ -58,3 +58,17 @@ the equivalent folder of your agent.
   readable and conventional: no download-and-execute, no obfuscation, no changes to execution policy, registry or
   security settings. CI runs `bash -n`, shellcheck and the PowerShell parser on them.
 - Commits: Conventional Commits (`feat(web): …`, `fix(server): …`), one logical change per commit.
+
+## Releasing
+
+- Six files hold the package version (`X.Y.Z`): `pyproject.toml`, `uv.lock` (via `uv lock`), `vedun/__init__.py`,
+  `vedun/server/settings.py`, `scripts/vedun.sh` (`VEDUN_VERSION`), and `scripts/vedun.ps1` (`$Version`).
+- Minor line (`X.Y`): update `compose.release.yaml` (`VEDUN_IMAGE` default), `scripts/vedun.sh` (`DEFAULT_IMAGE`), and
+  `scripts/vedun.ps1` (`$ImageLine`) only on a minor bump, not on a patch release.
+- Two-step workflow:
+  1. Merge the feature, fix, or dependency PR(s) into `main` first.
+  2. Open a separate release PR (`chore(release): X.Y.Z`) bumping only the version files above, merge it into `main`,
+     then push an annotated tag from `main`:
+     `git tag -a vX.Y.Z -m "vedun X.Y.Z" && git push origin vX.Y.Z`.
+- Pushing `v*` triggers `.github/workflows/release.yml`, which builds and publishes the multi-arch GHCR image
+  (`linux/amd64`, `linux/arm64`) and creates the GitHub Release.

@@ -328,23 +328,23 @@
   function scrollLogs(scope) {
     $$(".log", scope).forEach(function (el) { el.scrollTop = el.scrollHeight; });
   }
-  document.addEventListener("htmx:load", function (e) {
+  document.addEventListener("htmx:after:process", function (e) {
     setupClamp(e.target);
     scrollLogs(e.target);
   });
-  document.addEventListener("htmx:afterSwap", function (e) {
-    var t = e.detail && e.detail.target;
+  document.addEventListener("htmx:after:swap", function (e) {
+    var t = e.detail && e.detail.ctx && e.detail.ctx.target;
     if (t && t.id === "unit-viewer") {
       var marker = $("[data-active-unit]", t);
       markActiveToc(marker ? marker.getAttribute("data-active-unit") : null);
       if (window.matchMedia("(max-width: 1180px)").matches) t.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
-  document.addEventListener("htmx:responseError", function (e) {
-    var code = e.detail && e.detail.xhr ? e.detail.xhr.status : "";
+  document.addEventListener("htmx:response:error", function (e) {
+    var code = e.detail && e.detail.ctx && e.detail.ctx.response ? e.detail.ctx.response.status : "";
     toast(code ? T("Server error ({code}). Try again.", { code: code }) : T("Server error. Try again."), true);
   });
-  document.addEventListener("htmx:sendError", function () {
+  document.addEventListener("htmx:error", function () {
     toast(T("No connection to the server."), true);
   });
 

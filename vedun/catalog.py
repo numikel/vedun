@@ -33,10 +33,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
+from . import __version__
 from . import config as C
 from .state import connect_state
 
-USER_AGENT = "vedun/0.1 (local knowledge base; sequential requests)"
+USER_AGENT = f"vedun/{__version__} (local knowledge base; sequential requests)"
 PAUSE_S = 0.5
 MAX_PDF_BYTES = 150_000_000
 

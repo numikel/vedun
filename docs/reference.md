@@ -287,3 +287,29 @@ publisher's terms of use (many forbid automated downloads).
 `source_pdf` is built from the configured PDF folder (`VEDUN_PDF_DIR`) and the stored file name, `md_path` and figure
 paths from `VEDUN_MD_DIR` / `VEDUN_FIG_DIR`; the same DB therefore answers with host paths on the host and container
 paths in the container. `VEDUN_HOST_ROOT` / `VEDUN_HOST_PDF_DIR` tell a containerised service how the host sees them.
+
+## Releasing
+
+Releases follow a two-step process so version bumps stay separate from functional and dependency changes.
+
+1. **Land changes on `main` first.** Merge feature, fix, or dependency PRs into `main` and wait for CI to pass.
+2. **Bump the version in a dedicated PR (`chore(release): X.Y.Z`).** Update all six files that carry the package version:
+   - `pyproject.toml` (`project.version`)
+   - `uv.lock` (refresh with `uv lock`)
+   - `vedun/__init__.py` (`__version__`)
+   - `vedun/server/settings.py` (`VERSION`)
+   - `scripts/vedun.sh` (`VEDUN_VERSION`)
+   - `scripts/vedun.ps1` (`$Version`)
+
+   **Minor-line rule:** on a **minor** bump (`X.Y.0`) only — never on a patch release — also update the image line
+   (`X.Y`) in `compose.release.yaml` (`VEDUN_IMAGE` default), `scripts/vedun.sh` (`DEFAULT_IMAGE`), and
+   `scripts/vedun.ps1` (`$ImageLine`).
+3. **Merge and tag.** After the release PR is merged into `main`, pull `main` and push an annotated tag:
+
+   ```bash
+   git tag -a vX.Y.Z -m "vedun X.Y.Z" && git push origin vX.Y.Z
+   ```
+
+Pushing a `v*` tag triggers [`.github/workflows/release.yml`](../.github/workflows/release.yml), which builds and pushes
+the multi-arch container image (`linux/amd64`, `linux/arm64`) to GHCR (`:X.Y.Z`, `:X.Y`, and `:latest` for stable tags)
+and creates the GitHub Release.

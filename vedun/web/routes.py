@@ -200,7 +200,11 @@ def hx_target(request: Request) -> str:
     """Id of the element HTMX will swap (empty for full-page navigation and history restores)."""
     if request.headers.get("HX-History-Restore-Request"):
         return ""
-    return request.headers.get("HX-Target", "") if request.headers.get("HX-Request") == "true" else ""
+    if request.headers.get("HX-Request") != "true":
+        return ""
+    raw = request.headers.get("HX-Target", "")
+    # HTMX 4 sends "tagName#id" (e.g. "div#results"); bare "results" is also accepted.
+    return raw.partition("#")[2] if "#" in raw else raw
 
 
 def require_htmx(request: Request) -> None:

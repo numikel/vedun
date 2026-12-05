@@ -16,6 +16,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from . import __version__
 from . import config as C
 from .embed import Embedder, EmbeddingError
 
@@ -55,7 +56,11 @@ def _post_json(url: str, body: dict, key: str, timeout: int = 120) -> tuple[int 
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "vedun/0.1"},
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": f"vedun/{__version__}",
+        },
         method="POST",
     )
     try:

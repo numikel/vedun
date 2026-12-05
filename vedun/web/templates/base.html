@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · vedun</title>
   <meta name="color-scheme" content="light dark">
-  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "defaultSwapStyle": "innerHTML"}'>
+  <meta name="htmx-config" content='{"includeIndicatorCSS": false, "defaultSwap": "innerHTML", "noSwap": [204, 304, "4xx", "5xx"]}'>
   <script>
     /* Apply the stored theme before first paint (no flash). Storage may be blocked: ignore. */
     (function () {
