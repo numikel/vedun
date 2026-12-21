@@ -8,16 +8,16 @@ license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
     "sqlite-vec>=0.1.9",
-    "pyyaml>=6.0.4",
+    "pyyaml>=6.0.5",
     "pypdfium2>=5.15.2",
 ]
 
 [project.optional-dependencies]
 # PDF -> Markdown conversion (Docling pulls torch: ~3 GB); not needed to search an existing knowledge base
-convert = ["docling>=2.156.0"]
+convert = ["docling>=2.159.1"]
 # REST API, dashboard and MCP server
 server = [
-    "fastapi>=0.165.1",
+    "fastapi>=0.168.4",
     "uvicorn[standard]>=0.55.0",
     "jinja2>=3.1.6",
     "python-multipart>=0.0.34",
@@ -34,7 +34,7 @@ vedun = "vedun.cli:main"
 
 [dependency-groups]
 # lint + tests: needs only the server extras at run time (Docling and Jev are imported lazily)
-test = ["pytest>=9.2.0", "ruff>=0.17.6"]
+test = ["pytest>=9.2.0", "ruff>=0.17.8"]
 dev = [{ include-group = "test" }, "vedun[all]"]
 
 [build-system]
