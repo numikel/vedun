@@ -168,7 +168,7 @@ def test_split_front_matter_rejects_oversized_base60_scalar():
     """CVE-2026-142207 regression: PyYAML SafeConstructor caps base60 int places (RED on 6.0.4, GREEN on 6.0.5)."""
     oversized = "1:" + "0:" * 1001 + "0"
     md = f"---\nlimit: {oversized}\n---\n\nBody.\n"
-    with pytest.raises(yaml.constructor.ConstructorError, match="base60"):
+    with pytest.raises(yaml.constructor.ConstructorError, match="sexagesimal int"):
         split_front_matter(md)
 
 
