@@ -3091,7 +3091,7 @@ wheels = [
 
 [[package]]
 name = "vedun"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "." }
 dependencies = [
     { name = "pypdfium2" },
