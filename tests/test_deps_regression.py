@@ -429,3 +429,118 @@ def test_fastapi_lifespan_starts_and_stops_job_worker(server_kb):
         assert c.get("/api/health").status_code == 200
         assert jobs.worker_alive() is True
     assert jobs.worker_alive() is False
+
+
+# ------------------------------------------------------------------ pypdfium2
+def test_pypdfium2_pdftext_reads_pages_count_and_metadata_title(tmp_path):
+    from vedun import pdftext
+
+    pdf_titled = make_pdf(
+        tmp_path / "9-9_202610.pdf",
+        [(50, 80, "1.0 SCOPE"), (50, 110, "Limit paint stock to 45 kg.")],
+        title="  ACME Paint Storage  ",
+    )
+    pdf_untitled = make_pdf(tmp_path / "1-1_202610.pdf", [(50, 80, "Plain text")])
+
+    assert pdftext.page_count(pdf_titled) == 1
+    assert pdftext.metadata_title(pdf_titled) == "ACME Paint Storage"
+    assert pdftext.metadata_title(pdf_untitled) == ""
+
+    pages = pdftext.page_texts(pdf_titled)
+    assert len(pages) == 1
+    assert "1.0 SCOPE" in pages[0] and "45 kg" in pages[0]
+    assert "\r" not in pages[0]
+    assert pdftext.page_texts(pdf_titled, max_pages=0) == []
+    assert pdftext.page_texts(pdf_titled, max_pages=5) == pages
+
+
+# ------------------------------------------------------------------ python-multipart
+def test_multipart_sync_upload_accepts_rfc2046_preamble(client, server_kb):
+    """python-multipart 0.0.37 regression (PR #260): preamble before first boundary is ignored (RED on 0.0.34)."""
+    boundary = "vedunpreamblebound"
+    body = (
+        f"This is an RFC 2046 preamble before the first boundary.\r\n"
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="dry_run"\r\n'
+        f"\r\n"
+        f"true\r\n"
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="files"; filename="1-1_202601.pdf"\r\n'
+        f"Content-Type: application/pdf\r\n"
+        f"\r\n"
+        f"%PDF-1.7 preamble test\r\n"
+        f"--{boundary}--\r\n"
+    ).encode()
+    resp = client.post(
+        "/api/jobs/sync",
+        content=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    assert resp.status_code == 202, resp.text
+    assert resp.json()["uploaded"] == ["1-1_202601.pdf"]
+
+
+def test_multipart_sync_upload_rejects_bare_lf_in_part_header(client, server_kb):
+    """python-multipart 0.0.37 regression (PR #260): bare LF inside a part header value is rejected (RED on 0.0.34)."""
+    boundary = "vedunbarelfbound"
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="files"; filename="1-1_202601.pdf"\r\n'
+        f"Content-Type: application/pdf\nX-Smuggled: 1\r\n"
+        f"\r\n"
+        f"%PDF-1.7 smuggled\r\n"
+        f"--{boundary}--\r\n"
+    ).encode()
+    resp = client.post(
+        "/api/jobs/sync",
+        content=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    assert resp.status_code == 400
+    assert not list((server_kb.pdf_dir / ".incoming").glob("*.pdf"))
+
+
+def test_multipart_sync_upload_rejects_repeated_windows_drive_prefix_filename(client, server_kb):
+    """python-multipart 0.0.36 security characterization (PR #392): repeated drive prefixes never stage a file."""
+    resp = client.post(
+        "/api/jobs/sync",
+        files=[("files", ("C:D:1-1_202601.pdf", b"%PDF-1.7 test", "application/pdf"))],
+        data={"dry_run": "true"},
+    )
+    assert resp.status_code == 400
+    assert not list((server_kb.pdf_dir / ".incoming").glob("*.pdf"))
+
+
+# ------------------------------------------------------------------ MCP (2.4.x / sse-starlette 5.x)
+def test_mcp_streamable_http_rejects_deeply_nested_json_with_parse_error_and_id(raw_client):
+    """mcp 2.4.1 regression (PR #4170): pydantic_core.from_json rejects deep nesting as -32700 with id (RED on 2.3.0)."""
+    from tests.helpers_mcp import MCP_KEY
+
+    nested = "[" * 200 + "0" + "]" * 200
+    body = '{"jsonrpc":"2.0","id":7,"method":"tools/list","params":{"deep":' + nested + "}}"
+    headers = {
+        "Accept": "application/json, text/event-stream",
+        "Content-Type": "application/json",
+        "MCP-Protocol-Version": "2026-07-28",
+        "Mcp-Method": "tools/list",
+        **MCP_KEY,
+    }
+    resp = raw_client.post("/mcp", headers=headers, content=body)
+    assert resp.status_code == 400, resp.text
+    payload = resp.json()
+    assert payload["id"] == 7
+    assert payload["error"]["code"] == -32700
+
+
+# ------------------------------------------------------------------ Uvicorn
+def test_uvicorn_config_loads_vedun_app_with_container_flags():
+    import uvicorn
+
+    from vedun.server.app import app
+
+    cfg = uvicorn.Config("vedun.server.app:app", host="127.0.0.1", port=0, workers=1, server_header=False)
+    cfg.load()
+    assert cfg.loaded is True
+    assert getattr(cfg.loaded_app, "app", cfg.loaded_app) is app
+    assert cfg.http_protocol_class is not None
+    assert cfg.server_header is False
